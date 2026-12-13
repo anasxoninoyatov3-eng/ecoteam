@@ -2,41 +2,44 @@
 <html lang="ru">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300E676' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z'/><path d='M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12'/></svg>" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f6f43' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z'/><path d='M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12'/></svg>" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>EcoTec Uzbekistan — Инновации Экологии и Защиты Планеты</title>
-    <meta name="description" content="Платформа продвижения экологии в Узбекистане: Yashil Makon, Аральское море, солнечная энергетика и умные эко-технологии." />
+    <title>EcoTeam Uzbekistan — эко-челленджи: помоги экологии Узбекистана</title>
+    <meta name="description" content="Выполняй эко-челленджи: убери двор, посади дерево, сдай батарейки. Получай баллы, бейджи и сертификаты, поднимай свою школу в рейтинге. O'zbekiston ekologiyasiga yordam bering!" />
+    <meta property="og:title" content="EcoTeam Uzbekistan — эко-челленджи" />
+    <meta property="og:description" content="Помоги экологии Узбекистана: выполняй эко-задания, получай баллы и сертификаты." />
+    <meta property="og:url" content="https://www.ecoteam.uz/" />
+    <meta property="og:type" content="website" />
     
-    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-    
-    <!-- Tailwind CSS CDN -->
+    <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet">
+
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
       tailwind.config = {
         theme: {
           extend: {
             fontFamily: {
-              display: ['Space Grotesk', 'sans-serif'],
-              heading: ['Outfit', 'sans-serif'],
-              body: ['Plus Jakarta Sans', 'sans-serif'],
+              display: ['Unbounded', 'sans-serif'],
+              heading: ['Unbounded', 'sans-serif'],
+              body: ['Onest', 'sans-serif'],
             },
             colors: {
-              ecogreen: {
-                DEFAULT: '#00e676',
-                light: '#69f0ae',
-                bright: '#00ff87',
-                dark: '#0e2c1a',
-              }
+              ink: '#1d2a22',
+              paper: '#f6f1e7',
+              sand: '#ebe3d3',
+              leaf: { DEFAULT: '#1f6f43', dark: '#164f31', light: '#dcebdf' },
+              clay: { DEFAULT: '#c4553b', light: '#f6dfd6' },
+              sun: { DEFAULT: '#e3a83b', light: '#f8ebcd' },
+              tile: { DEFAULT: '#2b6a8c', light: '#d9e8f0' },
             }
           }
         }
       }
     </script>
   </head>
-  <body class="font-body text-white selection:bg-[#00e676] selection:text-black">
+  <body class="font-body bg-paper text-ink">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

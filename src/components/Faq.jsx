@@ -1,65 +1,36 @@
 import React, { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { Plus } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
+import { SectionHeader } from './ui';
+
+const KEYS = [1, 2, 3, 4, 5];
 
 export default function Faq() {
-  const [activeFaq, setActiveFaq] = useState(null);
-
-  const faqList = [
-    {
-      q: "Каковы особенности экологических проектов в Узбекистане?",
-      a: "Узбекистан обладает уникальными климатическими условиями: более 300 солнечных дней в году для солнечной энергетики и важной задачей по озеленению высохшего дна Аральского моря (программа «Yashil Makon»)."
-    },
-    {
-      q: "Как технологии EcoTec помогают компании сократить углеродный след?",
-      a: "Мы объединяем датчики IoT, алгоритмы машинного обучения и экологичные материалы для оптимизации энергоресурсов, автоматизации вторичной переработки и мониторинга выбросов CO₂ в реальном времени."
-    },
-    {
-      q: "Каким образом волонтеры и жители могут присоединиться к Yashil Makon?",
-      a: "Через нашу платформу вы можете зарегистрировать участие в сезонах посадки деревьев в Ташкенте, Самарканде, Бухаре или получить саженцы для высадки в своем махаллинском сходе."
-    },
-    {
-      q: "Какая окупаемость у внедрения солнечных ФЭС в Узбекистане?",
-      a: "За счет высокого уровня инсоляции окупаемость солнечных панелей для коммерческих и частных объектов составляет от 2.5 до 4 лет с гарантированной службой оборудования более 25 лет."
-    }
-  ];
+  const { t } = useLanguage();
+  const [active, setActive] = useState(null);
 
   return (
-    <div className="faq-footer-wrapper">
-    <section id="faq" className="py-20 px-6 max-w-5xl mx-auto relative z-10">
-      <div className="text-center mb-16 space-y-3">
-        <div className="inline-flex items-center gap-2 glass-pill px-4 py-1.5 text-xs font-body font-bold text-[#00e676] border border-[#00e676]/30 uppercase tracking-widest">
-          Часто Задаваемые Вопросы
-        </div>
-        <h2 className="font-display text-4xl font-extrabold text-white">Вопросы и Ответы</h2>
-      </div>
-
-      <div className="space-y-4">
-        {faqList.map((item, idx) => (
-          <div 
-            key={idx}
-            className="glass-panel overflow-hidden border border-white/10 transition-colors"
-          >
+    <section id="faq" className="max-w-3xl mx-auto px-5 sm:px-6 py-16 sm:py-20 scroll-mt-20">
+      <SectionHeader badge={t('faq_badge')} title={t('faq_title')} align="left" />
+      <div className="divide-y divide-[#ddd2bd] border-y border-[#ddd2bd]">
+        {KEYS.map((n) => (
+          <div key={n}>
             <button
-              onClick={() => setActiveFaq(activeFaq === idx ? null : idx)}
-              className="w-full p-6 text-left flex items-center justify-between gap-4 focus:outline-none"
+              onClick={() => setActive(active === n ? null : n)}
+              aria-expanded={active === n}
+              className="w-full py-5 text-left flex items-center justify-between gap-4 group"
             >
-              <span className="font-heading font-bold text-lg text-white hover:text-[#00e676] transition-colors">
-                {item.q}
+              <span className="font-heading font-semibold text-[17px] text-ink group-hover:text-leaf transition-colors">
+                {t(`faq_q${n}`)}
               </span>
-              <div className={`w-8 h-8 rounded-full bg-white/10 flex items-center justify-center shrink-0 transition-transform ${activeFaq === idx ? 'rotate-180 bg-[#00e676] text-black' : 'text-white'}`}>
-                <ChevronDown className="w-5 h-5" />
-              </div>
+              <Plus className={`w-5 h-5 shrink-0 text-leaf transition-transform ${active === n ? 'rotate-45' : ''}`} />
             </button>
-            
-            {activeFaq === idx && (
-              <div className="px-6 pb-6 pt-2 font-body text-sm text-white/80 leading-relaxed border-t border-white/5">
-                {item.a}
-              </div>
+            {active === n && (
+              <p className="pb-5 -mt-1 font-body text-[15px] text-ink/75 leading-relaxed">{t(`faq_a${n}`)}</p>
             )}
           </div>
         ))}
       </div>
     </section>
-    </div>
   );
 }

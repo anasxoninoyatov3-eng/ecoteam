@@ -1,80 +1,60 @@
 import React, { useState } from 'react';
-import { X, Send } from 'lucide-react';
+import { Send, Handshake, Loader2 } from 'lucide-react';
+import Modal from './Modal';
+import * as api from '../../lib/api';
+import { useLanguage } from '../../context/LanguageContext';
 
-export default function ContactModal({ isOpen, onClose, onSuccess }) {
-  const [formState, setFormState] = useState({ name: '', email: '', message: '' });
+export default function ContactModal({ topic = 'general', onClose, onShowToast }) {
+  const { t } = useLanguage();
+  const [form, setForm] = useState({ name: '', contact: '', message: '' });
+  const [busy, setBusy] = useState(false);
+  const isSponsor = topic === 'sponsor';
 
-  if (!isOpen) return null;
-
-  const handleSubmit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    onSuccess('Rahmat! Ваша заявка принята. Наш эко-эксперт свяжется с вами в ближайшее время.');
-    onClose();
-    setFormState({ name: '', email: '', message: '' });
+    setBusy(true);
+    try {
+      await api.sendMessage({ ...form, topic });
+      onShowToast('✅ ' + t('ct_ok'));
+      onClose();
+    } catch (err) {
+      console.error(err);
+      onShowToast('❌ ' + t('error_generic'));
+      setBusy(false);
+    }
   };
 
+  const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
+
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="glass-panel p-8 max-w-lg w-full border border-[#00e676]/50 relative shadow-2xl" onClick={e => e.stopPropagation()}>
-        <button 
-          onClick={onClose}
-          className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white"
-        >
-          <X className="w-5 h-5" />
-        </button>
-
-        <div className="mb-6 space-y-2">
-          <div className="inline-flex items-center gap-2 glass-pill px-3 py-1 text-xs font-body text-[#00e676]">
-            <Send className="w-3.5 h-3.5" /> Обратная связь
-          </div>
-          <h3 className="font-heading text-2xl font-extrabold text-white">Связаться с EcoTec UZ</h3>
-          <p className="font-body text-xs text-white/75">
-            Заполните форму для участия в проекте Yashil Makon или интеграции эко-технологий.
-          </p>
+    <Modal onClose={onClose} maxWidth="max-w-lg">
+      <div className="mb-6 space-y-2 pr-10">
+        <div className="chip">
+          {isSponsor ? <Handshake className="w-3.5 h-3.5" /> : <Send className="w-3.5 h-3.5" />}
+          EcoTeam
         </div>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block font-body text-xs font-semibold text-white/80 mb-1.5">Ваше Имя</label>
-            <input 
-              type="text" 
-              required
-              placeholder="Фарход Каримов"
-              value={formState.name}
-              onChange={e => setFormState({...formState, name: e.target.value})}
-              className="w-full bg-white/5 border border-white/15 rounded-xl px-4 py-3 font-body text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#00e676]"
-            />
-          </div>
-
-          <div>
-            <label className="block font-body text-xs font-semibold text-white/80 mb-1.5">Электронная почта</label>
-            <input 
-              type="email" 
-              required
-              placeholder="farhod@company.uz"
-              value={formState.email}
-              onChange={e => setFormState({...formState, email: e.target.value})}
-              className="w-full bg-white/5 border border-white/15 rounded-xl px-4 py-3 font-body text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#00e676]"
-            />
-          </div>
-
-          <div>
-            <label className="block font-body text-xs font-semibold text-white/80 mb-1.5">Сообщение или Инициатива</label>
-            <textarea 
-              rows="3"
-              placeholder="Расскажите о вашей задаче или эко-инициативе..."
-              value={formState.message}
-              onChange={e => setFormState({...formState, message: e.target.value})}
-              className="w-full bg-white/5 border border-white/15 rounded-xl px-4 py-3 font-body text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#00e676] resize-none"
-            />
-          </div>
-
-          <button type="submit" className="btn-primary w-full justify-center py-3 text-sm mt-2">
-            <span>Отправить заявку</span>
-            <Send className="w-4 h-4" />
-          </button>
-        </form>
+        <h3 className="font-heading text-2xl font-semibold text-ink">{isSponsor ? t('ct_title_sponsor') : t('ct_title_general')}</h3>
+        <p className="font-body text-sm text-ink/75">{isSponsor ? t('ct_desc_sponsor') : t('ct_desc_general')}</p>
       </div>
-    </div>
+
+      <form onSubmit={submit} className="space-y-4">
+        <div>
+          <label htmlFor="ct-name" className="block font-body text-xs font-semibold text-ink/80 mb-1.5">{t('ct_name')}</label>
+          <input id="ct-name" required maxLength={100} value={form.name} onChange={set('name')} className="field" />
+        </div>
+        <div>
+          <label htmlFor="ct-contact" className="block font-body text-xs font-semibold text-ink/80 mb-1.5">{t('ct_contact')}</label>
+          <input id="ct-contact" required minLength={3} maxLength={150} value={form.contact} onChange={set('contact')} className="field" />
+        </div>
+        <div>
+          <label htmlFor="ct-message" className="block font-body text-xs font-semibold text-ink/80 mb-1.5">{t('ct_message')}</label>
+          <textarea id="ct-message" rows={4} maxLength={2000} value={form.message} onChange={set('message')} className="field resize-none" />
+        </div>
+        <button type="submit" disabled={busy} className="btn-primary w-full justify-center py-3 text-sm mt-2">
+          {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+          <span>{t('ct_send')}</span>
+        </button>
+      </form>
+    </Modal>
   );
 }

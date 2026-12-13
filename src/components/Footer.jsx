@@ -1,67 +1,49 @@
 import React from 'react';
-import { Leaf, Send } from 'lucide-react';
+import { Leaf, ArrowRight } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 
-export default function Footer({ onOpenContact }) {
+export default function Footer({ onOpenContact, onOpenSponsor }) {
+  const { t } = useLanguage();
+  const year = new Date().getFullYear();
+  const link = 'hover:text-white transition-colors';
+
   return (
-    <footer className="border-t border-white/10 bg-[#020904]/90 backdrop-blur-sm py-16 px-6 relative z-10">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-10">
-        
-        <div className="space-y-4 md:col-span-1">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#00e676] to-[#00a843] flex items-center justify-center text-black font-bold">
-              <Leaf className="w-5 h-5" />
-            </div>
-            <span className="font-display text-xl font-extrabold tracking-tight text-white">
-              Eco<span className="text-[#00e676]">Tec</span> UZ
+    <footer className="bg-ink text-white/75">
+      <div className="max-w-7xl mx-auto px-5 sm:px-6 py-14 grid grid-cols-1 md:grid-cols-3 gap-10">
+        <div className="space-y-3">
+          <div className="flex items-center gap-2.5">
+            <span className="w-9 h-9 rounded-full bg-leaf flex items-center justify-center">
+              <Leaf className="w-[18px] h-[18px] text-white" />
             </span>
+            <span className="font-display text-lg font-semibold text-white">EcoTeam<span className="text-sun">.uz</span></span>
           </div>
-          <p className="font-body text-xs text-white/65 leading-relaxed">
-            Инновационные эко-технологии, программа «Yashil Makon» и солнечные микросети в Узбекистане.
-          </p>
+          <p className="font-body text-sm leading-relaxed max-w-xs">{t('footer_desc')}</p>
         </div>
 
         <div>
-          <h4 className="font-body text-sm font-bold text-white mb-4 uppercase tracking-wider">Навигация</h4>
-          <ul className="font-body space-y-2.5 text-xs text-white/75">
-            <li><a href="#home" className="hover:text-[#00e676] transition-colors">Главная</a></li>
-            <li><a href="#uzbekistan" className="hover:text-[#00e676] transition-colors">Экология Узбекистана</a></li>
-            <li><a href="#solutions" className="hover:text-[#00e676] transition-colors">Эко-Решения</a></li>
-            <li><a href="#calculator" className="hover:text-[#00e676] transition-colors">Калькулятор CO₂</a></li>
+          <h4 className="font-body text-sm font-semibold text-white mb-3">{t('footer_nav')}</h4>
+          <ul className="font-body space-y-2 text-sm">
+            <li><a href="#/challenges" className={link}>{t('nav_challenges')}</a></li>
+            <li><a href="#/leaderboard" className={link}>{t('nav_leaderboard')}</a></li>
+            <li><a href="#how" className={link}>{t('nav_how')}</a></li>
+            <li><a href="#faq" className={link}>{t('nav_faq')}</a></li>
+            <li><button onClick={onOpenContact} className={link}>{t('footer_contact')}</button></li>
+            <li><button onClick={onOpenSponsor} className={link}>{t('nav_partner')}</button></li>
           </ul>
         </div>
 
         <div>
-          <h4 className="font-body text-sm font-bold text-white mb-4 uppercase tracking-wider">Инициативы UZ</h4>
-          <ul className="font-body space-y-2.5 text-xs text-white/75">
-            <li><span className="hover:text-[#00e676] cursor-pointer">Проект «Yashil Makon»</span></li>
-            <li><span className="hover:text-[#00e676] cursor-pointer">Леса Саксаула в Приаралье</span></li>
-            <li><span className="hover:text-[#00e676] cursor-pointer">Солнечные ФЭС в Навои</span></li>
-            <li><span className="hover:text-[#00e676] cursor-pointer">Умное Водосбережение</span></li>
-          </ul>
+          <h4 className="font-body text-sm font-semibold text-white mb-3">{t('footer_join')}</h4>
+          <p className="font-body text-sm mb-4">{t('footer_join_d')}</p>
+          <a href="#/challenges" className="btn-primary !bg-sun !border-sun !text-ink hover:!bg-[#d0952a] py-2.5 px-5 text-sm">
+            <span>{t('hero_cta')}</span>
+            <ArrowRight className="w-4 h-4" />
+          </a>
         </div>
-
-        <div>
-          <h4 className="font-body text-sm font-bold text-white mb-4 uppercase tracking-wider">Связаться</h4>
-          <p className="font-body text-xs text-white/75 mb-4">
-            Подпишитесь на рассылку экологических инициатив в Узбекистане.
-          </p>
-          <button 
-            onClick={onOpenContact}
-            className="btn-primary py-2.5 px-5 text-xs w-full justify-center"
-          >
-            <span>Присоединиться</span>
-            <Send className="w-3.5 h-3.5" />
-          </button>
-        </div>
-
       </div>
 
-      <div className="max-w-7xl mx-auto pt-12 mt-12 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between text-xs text-white/50 gap-4 font-body">
-        <p>© 2026 EcoTec Uzbekistan. Все права защищены.</p>
-        <div className="flex items-center gap-6">
-          <span className="hover:text-white cursor-pointer">Политика конфиденциальности</span>
-          <span className="hover:text-white cursor-pointer">Условия использования</span>
-        </div>
+      <div className="max-w-7xl mx-auto px-5 sm:px-6 py-6 border-t border-white/10 font-body text-xs text-white/50">
+        © {year} EcoTeam Uzbekistan · ecoteam.uz. {t('footer_rights')}
       </div>
     </footer>
   );

@@ -1,70 +1,51 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { jwtDecode } from 'jwt-decode';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import * as api from '../lib/api';
 
 const AuthContext = createContext();
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 
   useEffect(() => {
-    // Restore persistent Google Auth user session from localStorage
-    try {
-      const savedUser = localStorage.getItem('ecoteam_google_user');
-      if (savedUser) {
-        setUser(JSON.parse(savedUser));
-      }
-    } catch (err) {
-      console.error('Failed to load saved Google user:', err);
-    }
+    let active = true;
+    api.getUser()
+      .then((u) => active && setUser(u))
+      .catch((err) => console.error('Failed to load session:', err))
+      .finally(() => active && setLoading(false));
+
+    const unsubscribe = api.onAuthChange((u) => {
+      setUser(u);
+      if (u) setIsAuthModalOpen(false);
+    });
+    return () => {
+      active = false;
+      unsubscribe();
+    };
   }, []);
 
-  const loginWithGoogleToken = (credentialResponse, onToast) => {
-    try {
-      if (credentialResponse?.credential) {
-        const decoded = jwtDecode(credentialResponse.credential);
-        const googleUser = {
-          id: decoded.sub,
-          name: decoded.name,
-          email: decoded.email,
-          picture: decoded.picture,
-          givenName: decoded.given_name,
-          authMethod: 'Google OAuth 2.0',
-          loggedInAt: new Date().toISOString()
-        };
-        setUser(googleUser);
-        localStorage.setItem('ecoteam_google_user', JSON.stringify(googleUser));
-        setIsAuthModalOpen(false);
-        if (onToast) {
-          onToast(`🎉 Добро пожаловать, ${googleUser.name}! Регистрация через Google успешно завершена.`);
-        }
-        return googleUser;
-      }
-    } catch (err) {
-      console.error('Failed to decode Google JWT token:', err);
-      if (onToast) {
-        onToast('❌ Ошибка авторизации через Google Token.');
-      }
-    }
-  };
+  const refresh = useCallback(async () => {
+    const u = await api.getUser();
+    setUser(u);
+    return u;
+  }, []);
 
-  const logout = (onToast) => {
+  const logout = useCallback(async () => {
+    await api.signOut();
     setUser(null);
-    localStorage.removeItem('ecoteam_google_user');
-    if (onToast) {
-      onToast('👋 Вы успешно вышли из Google аккаунта.');
-    }
-  };
+  }, []);
 
   return (
     <AuthContext.Provider
       value={{
         user,
+        loading,
+        refresh,
+        logout,
         isAuthModalOpen,
         openAuthModal: () => setIsAuthModalOpen(true),
         closeAuthModal: () => setIsAuthModalOpen(false),
-        loginWithGoogleToken,
-        logout
       }}
     >
       {children}
@@ -72,4 +53,5 @@ export function AuthProvider({ children }) {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => useContext(AuthContext);
