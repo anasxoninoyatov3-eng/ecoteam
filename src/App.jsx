@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ArrowRight, Info } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { useRoute } from './hooks/useRoute';
@@ -123,13 +123,6 @@ function MainAppContent() {
     <div className="min-h-screen bg-paper text-ink font-body">
       <CookieBanner />
       <Toast message={toastMessage} />
-
-      {api.isDemo && (
-        <div className="bg-sun-light border-b border-sun/40 text-amber-900 text-xs font-body font-medium px-4 py-2 flex items-center justify-center gap-2 text-center">
-          <Info className="w-4 h-4 shrink-0" />
-          <span>{t('demo_banner')}</span>
-        </div>
-      )}
 
       <Navbar route={route} />
       {route === 'home' && <Hero reloadKey={reloadKey} />}

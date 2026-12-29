@@ -10,7 +10,6 @@ export const appTranslations = {
     nav_admin: 'Модерация',
     nav_partner: 'Стать партнёром',
 
-    demo_banner: 'Демо-режим: данные сохраняются только в этом браузере. Чтобы сайт заработал для всех, подключите Supabase (см. SETUP.md).',
 
     hero_badge: 'Эко-челлендж для всего Узбекистана',
     hero_title_1: 'Помоги',
@@ -73,10 +72,7 @@ export const appTranslations = {
     auth_title: 'Вход в EcoTeam',
     auth_desc: 'Войдите, чтобы выполнять челленджи, получать баллы и сертификаты.',
     auth_google: 'Войти через Google',
-    auth_demo_label: 'Ваше имя',
-    auth_demo_ph: 'Например, Азиза Каримова',
-    auth_demo_btn: 'Войти (демо)',
-    auth_demo_note: 'Демо-режим: вход без пароля, вы сразу модератор, чтобы проверить одобрение заданий.',
+    auth_not_configured: "Вход временно недоступен: сайт не подключён к базе данных.",
     auth_required: 'Войдите, чтобы выполнить челлендж',
 
     sub_title: 'Отправить выполнение',
@@ -91,7 +87,6 @@ export const appTranslations = {
     sub_ok: 'Отправлено! Модератор проверит фото и начислит баллы.',
     sub_err: 'Не удалось отправить. Попробуйте ещё раз.',
     sub_err_image: 'Этот файл не похож на фото. Выберите изображение JPG или PNG.',
-    sub_err_storage: 'В браузере закончилось место для демо-данных. Очистите демо или подключите Supabase.',
 
     pr_title: 'Мой профиль',
     pr_name: 'Имя (будет на сертификатах)',
@@ -200,7 +195,6 @@ export const appTranslations = {
     nav_admin: 'Moderatsiya',
     nav_partner: "Hamkor bo'lish",
 
-    demo_banner: "Demo rejim: ma'lumotlar faqat shu brauzerda saqlanadi. Sayt hamma uchun ishlashi uchun Supabase ulang (SETUP.md ga qarang).",
 
     hero_badge: "Butun O'zbekiston uchun eko-chellenj",
     hero_title_1: 'Yordam bering',
@@ -263,10 +257,7 @@ export const appTranslations = {
     auth_title: 'EcoTeam ga kirish',
     auth_desc: "Chellenjlarni bajarish, ball va sertifikat olish uchun kiring.",
     auth_google: 'Google orqali kirish',
-    auth_demo_label: 'Ismingiz',
-    auth_demo_ph: 'Masalan, Aziza Karimova',
-    auth_demo_btn: 'Kirish (demo)',
-    auth_demo_note: "Demo rejim: parolsiz kirish, topshiriqlarni tasdiqlashni sinash uchun siz darhol moderatorsiz.",
+    auth_not_configured: "Kirish vaqtincha ishlamaydi: sayt ma'lumotlar bazasiga ulanmagan.",
     auth_required: 'Chellenjni bajarish uchun kiring',
 
     sub_title: 'Bajarilganini yuborish',
@@ -281,7 +272,6 @@ export const appTranslations = {
     sub_ok: 'Yuborildi! Moderator rasmni tekshirib, ball beradi.',
     sub_err: "Yuborib bo'lmadi. Qayta urinib ko'ring.",
     sub_err_image: "Bu fayl rasmga o'xshamaydi. JPG yoki PNG rasm tanlang.",
-    sub_err_storage: "Brauzerda demo ma'lumotlar uchun joy tugadi. Demoni tozalang yoki Supabase ulang.",
 
     pr_title: 'Mening profilim',
     pr_name: "Ism (sertifikatlarda bo'ladi)",
@@ -390,7 +380,6 @@ export const appTranslations = {
     nav_admin: 'Moderation',
     nav_partner: 'Become a partner',
 
-    demo_banner: 'Demo mode: data is saved only in this browser. To make the site work for everyone, connect Supabase (see SETUP.md).',
 
     hero_badge: 'An eco challenge for all of Uzbekistan',
     hero_title_1: 'Help',
@@ -453,10 +442,7 @@ export const appTranslations = {
     auth_title: 'Sign in to EcoTeam',
     auth_desc: 'Sign in to complete challenges and earn points and certificates.',
     auth_google: 'Sign in with Google',
-    auth_demo_label: 'Your name',
-    auth_demo_ph: 'e.g. Aziza Karimova',
-    auth_demo_btn: 'Sign in (demo)',
-    auth_demo_note: 'Demo mode: no password, and you are a moderator right away so you can test approvals.',
+    auth_not_configured: "Sign-in is unavailable: the site is not connected to the database.",
     auth_required: 'Sign in to complete a challenge',
 
     sub_title: 'Submit your result',
@@ -471,7 +457,6 @@ export const appTranslations = {
     sub_ok: 'Sent! A moderator will check the photo and award points.',
     sub_err: "Couldn't send. Please try again.",
     sub_err_image: "This file doesn't look like a photo. Please choose a JPG or PNG image.",
-    sub_err_storage: 'The browser is out of space for demo data. Clear the demo or connect Supabase.',
 
     pr_title: 'My profile',
     pr_name: 'Name (shown on certificates)',

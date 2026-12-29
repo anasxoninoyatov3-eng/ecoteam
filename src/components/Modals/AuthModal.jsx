@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { GoogleLogin, GoogleOAuthProvider } from '@react-oauth/google';
-import { Leaf, Info, Loader2 } from 'lucide-react';
+import { Leaf, Loader2 } from 'lucide-react';
 import Modal from './Modal';
 import * as api from '../../lib/api';
 import { useLanguage } from '../../context/LanguageContext';
@@ -15,8 +14,7 @@ const GoogleIcon = () => (
 );
 
 export default function AuthModal({ onClose, onShowToast }) {
-  const { t, lang } = useLanguage();
-  const [name, setName] = useState('');
+  const { t } = useLanguage();
   const [busy, setBusy] = useState(false);
 
   const google = async () => {
@@ -26,34 +24,6 @@ export default function AuthModal({ onClose, onShowToast }) {
     } catch (err) {
       console.error(err);
       onShowToast('❌ ' + t('error_generic'));
-      setBusy(false);
-    }
-  };
-
-  const googleLocal = async ({ credential }) => {
-    try {
-      await api.signInGoogleLocal(credential);
-      onClose();
-    } catch (err) {
-      console.error(err);
-      onShowToast('❌ ' + t('error_generic'));
-    }
-  };
-
-  // Вход по имени нужен только для проверки: на опубликованном сайте с Google он скрыт
-  const showNameForm = import.meta.env.DEV || !api.googleClientId;
-
-  const demo = async (e) => {
-    e.preventDefault();
-    if (!name.trim()) return;
-    setBusy(true);
-    try {
-      await api.signInDemo(name.trim());
-      onClose();
-    } catch (err) {
-      console.error(err);
-      onShowToast('❌ ' + t('error_generic'));
-    } finally {
       setBusy(false);
     }
   };
@@ -69,52 +39,13 @@ export default function AuthModal({ onClose, onShowToast }) {
           <p className="font-body text-sm text-ink/75">{t('auth_desc')}</p>
         </div>
 
-        {api.isDemo && api.googleClientId && (
-          <div className="flex justify-center min-h-[44px]">
-            <GoogleOAuthProvider clientId={api.googleClientId}>
-              <GoogleLogin
-                key={lang}
-                onSuccess={googleLocal}
-                onError={() => onShowToast('❌ ' + t('error_generic'))}
-                text="signin_with"
-                shape="pill"
-                size="large"
-                locale={lang}
-                width="280"
-              />
-            </GoogleOAuthProvider>
-          </div>
-        )}
-
-        {api.isDemo ? showNameForm && (
-          <form onSubmit={demo} className="space-y-4">
-            <div>
-              <label htmlFor="demo-name" className="block font-body text-xs font-semibold text-ink/80 mb-1.5">{t('auth_demo_label')}</label>
-              <input
-                id="demo-name"
-                autoFocus
-                required
-                maxLength={60}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder={t('auth_demo_ph')}
-                className="field"
-              />
-            </div>
-            <button type="submit" disabled={busy} className="btn-primary w-full justify-center py-3 text-sm">
-              {busy && <Loader2 className="w-4 h-4 animate-spin" />}
-              <span>{t('auth_demo_btn')}</span>
-            </button>
-            <p className="flex gap-2 text-[11px] text-amber-800 bg-sun-light border border-sun/50 rounded-xl p-3">
-              <Info className="w-4 h-4 shrink-0" />
-              <span>{t('auth_demo_note')}</span>
-            </p>
-          </form>
-        ) : (
+        {api.isConfigured ? (
           <button onClick={google} disabled={busy} className="w-full flex items-center justify-center gap-3 bg-white text-[#1f1f1f] border border-[#dadce0] font-body font-semibold text-sm rounded-full py-3.5 hover:bg-[#f7f7f7] transition-colors disabled:opacity-60">
             {busy ? <Loader2 className="w-5 h-5 animate-spin" /> : <GoogleIcon />}
             <span>{t('auth_google')}</span>
           </button>
+        ) : (
+          <p className="text-center text-xs text-clay bg-clay-light rounded-xl p-3">{t('auth_not_configured')}</p>
         )}
       </div>
     </Modal>

@@ -10,9 +10,8 @@ npm install
 npm run dev
 ```
 
-Без настроек сайт работает в **демо-режиме**: данные хранятся только в вашем браузере, вход
-по имени без пароля, и вошедший сразу становится модератором. Так можно всё проверить, но для
-настоящих пользователей нужен Supabase (бесплатный тариф).
+Сайт работает только с Supabase (вход через Google, база и фото): без ключей из `.env` вход недоступен.
+Подключите его по инструкции ниже.
 
 ## Подключение Supabase (≈15 минут)
 
@@ -35,13 +34,6 @@ VITE_SUPABASE_ANON_KEY=eyJ...
 
 ### 3. Вход через Google
 
-**Без Supabase** кнопка Google уже работает по `VITE_GOOGLE_CLIENT_ID` из `.env`, но данные остаются
-только в браузере. В Google Cloud Console → **Credentials** → ваш OAuth Client в
-**Authorized JavaScript origins** должны быть `http://localhost:5173`, `https://www.ecoteam.uz`
-и `https://ecoteam.uz`.
-
-**С Supabase** (для настоящих пользователей):
-
 1. В Google Cloud Console → **APIs & Services → Credentials** откройте ваш OAuth Client (или создайте: тип *Web application*).
 2. В **Authorized redirect URIs** добавьте адрес из Supabase:
    **Authentication → Sign In / Providers → Google** (вида `https://xxxx.supabase.co/auth/v1/callback`).
@@ -53,15 +45,10 @@ VITE_SUPABASE_ANON_KEY=eyJ...
 Из `.env` удалите `VITE_GOOGLE_CLIENT_SECRET`, `VITE_GOOGLE_API_KEY` и `VITE_GOOGLE_REDIRECT_URI`: сайт их не использует.
 Client Secret храните только в Supabase.
 
-### 4. Сделать себя модератором
-Войдите на сайт один раз через Google, затем выполните в SQL Editor:
-
-```sql
-update public.profiles set is_admin = true
-where id = (select id from auth.users where email = 'ВАШ_EMAIL');
-```
-
-Обновите страницу: в меню появится «Модерация».
+### 4. Модераторы
+Модератор сайта: `anasxoninoyatov3@gmail.com`. Список email-ов хранится в функции `admin_emails()` в `supabase/schema.sql`:
+кто входит через Google с таким email, сразу получает раздел «Модерация». Чтобы добавить ещё одного,
+допишите email в список и снова запустите `schema.sql` в SQL Editor.
 
 ## Публикация
 ```powershell
@@ -75,6 +62,6 @@ npm run build
 - `src/data/challenges.js`: список челленджей (тексты на ru/uz/en, баллы). Новые добавляйте в конец; `id` существующих не меняйте.
 - `src/data/rewards.js`: уровни и бейджи.
 - `src/translations/app.js`: тексты интерфейса.
-- `src/lib/api.js`: работа с Supabase и демо-режим.
+- `src/lib/api.js`: работа с Supabase.
 - `src/lib/certificate.js`: PDF-сертификат.
 - Сообщения с формы «Связаться / Стать партнёром» приходят в таблицу `messages` (Supabase → Table Editor).

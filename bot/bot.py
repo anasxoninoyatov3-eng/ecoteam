@@ -1,8 +1,10 @@
 """EcoTeam — Telegram-бот эко-челленджа по уборке (aiogram 3, SQLite).
 
 Настройки берутся из переменных окружения или файла .env рядом с bot.py:
-    BOT_TOKEN  — токен от @BotFather
-    ADMIN_ID   — числовой Telegram ID модератора (узнать: команда /id)
+    BOT_TOKEN         — токен от @BotFather
+    ADMIN_ID          — числовые Telegram ID модераторов через запятую (узнать: команда /id)
+    ADMIN_USERNAMES   — username модераторов через запятую, без @ (по умолчанию: mbntts).
+                        Такому админу бот сможет писать после того, как он нажмёт /start.
 """
 
 import asyncio
@@ -17,7 +19,7 @@ from datetime import datetime, timezone
 from html import escape
 from pathlib import Path
 
-from aiogram import Bot, Dispatcher, F, Router
+from aiogram import BaseMiddleware, Bot, Dispatcher, F, Router
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ChatType, ParseMode
 from aiogram.exceptions import TelegramAPIError
@@ -40,6 +42,7 @@ from aiogram.types import (
 
 BASE_DIR = Path(__file__).resolve().parent
 GOAL = 3  # подтверждённых уборок до сертификата
+DEFAULT_ADMIN_USERNAMES = "mbntts"
 
 BTN_REPORT = "🌱 Отправить отчет об уборке"
 BTN_PROGRESS = "📊 Мой прогресс"
@@ -87,6 +90,9 @@ class Database:
                     status        TEXT NOT NULL DEFAULT 'pending',  -- pending/approved/rejected
                     reviewed_at   TEXT
                 );
+                CREATE TABLE IF NOT EXISTS admins (
+                    id INTEGER PRIMARY KEY           -- Telegram ID админа, найденного по username
+                );
                 CREATE TABLE IF NOT EXISTS fsm (
                     key   TEXT PRIMARY KEY,
                     state TEXT,
@@ -121,6 +127,13 @@ class Database:
     def set_username(self, user_id: int, username: str | None):
         with self.conn:
             self.conn.execute("UPDATE users SET username = ? WHERE id = ?", (username, user_id))
+
+    def admin_ids(self) -> set[int]:
+        return {row["id"] for row in self._all("SELECT id FROM admins")}
+
+    def add_admin(self, user_id: int):
+        with self.conn:
+            self.conn.execute("INSERT OR IGNORE INTO admins (id) VALUES (?)", (user_id,))
 
     def add_report(self, **fields) -> int:
         columns = ", ".join(fields)
@@ -170,6 +183,26 @@ class Database:
                         "UPDATE users SET certificate_id = ? WHERE id = ?", (certificate, user_id)
                     )
         return self.user(user_id), certificate
+
+
+class Admins:
+    """Модераторы: по числовому ID из .env и по username (ID запоминается, когда админ пишет боту)."""
+
+    def __init__(self, db: Database, ids: set[int], usernames: set[str]):
+        self.db = db
+        self.ids = ids
+        self.usernames = usernames
+
+    def is_admin(self, user) -> bool:
+        if user.id in self.ids or user.id in self.db.admin_ids():
+            return True
+        if user.username and user.username.lower() in self.usernames:
+            self.db.add_admin(user.id)  # запоминаем ID, чтобы бот мог писать админу первым
+            return True
+        return False
+
+    def all_ids(self) -> set[int]:
+        return self.ids | self.db.admin_ids()
 
 
 class SQLiteStorage(BaseStorage):
@@ -281,6 +314,37 @@ router = Router()
 router.message.filter(F.chat.type == ChatType.PRIVATE)
 
 
+class PhotoForwardMiddleware(BaseMiddleware):
+    """Каждое фото, присланное боту, дублируется всем админам (не мешая обычной обработке)."""
+
+    async def __call__(self, handler, event: Message, data):
+        admins: Admins = data["admins"]
+        user = event.from_user
+        # is_admin() заодно запоминает ID админа, найденного по username
+        if user and not admins.is_admin(user) and event.photo:
+            await forward_photo_to_admins(event, admins)
+        return await handler(event, data)
+
+
+async def forward_photo_to_admins(message: Message, admins: Admins):
+    user = message.from_user
+    username = f"@{user.username}" if user.username else "нет"
+    caption = (
+        f"📷 Фото от <a href=\"tg://user?id={user.id}\">{escape(user.full_name)}</a>\n"
+        f"Username: {escape(username)}, ID: <code>{user.id}</code>"
+    )
+    if message.caption:
+        caption += f"\n\n{escape(message.caption)}"[:700]
+    for admin_id in admins.all_ids():
+        try:
+            await message.bot.send_photo(admin_id, message.photo[-1].file_id, caption=caption)
+        except TelegramAPIError:
+            log.warning("Не удалось переслать фото админу %s (он ещё не нажал /start?)", admin_id)
+
+
+router.message.outer_middleware(PhotoForwardMiddleware())
+
+
 # ────────────────────────────── Команды и регистрация ──────────────────────────────
 
 @router.message(CommandStart())
@@ -316,16 +380,16 @@ async def cmd_id(message: Message):
 
 
 @router.message(Command("pending"))
-async def cmd_pending(message: Message, db: Database, admin_id: int):
+async def cmd_pending(message: Message, db: Database, admins: Admins):
     """Админу: заново прислать все непроверенные отчёты."""
-    if message.from_user.id != admin_id:
+    if not admins.is_admin(message.from_user):
         return
     reports = db.pending_reports()
     if not reports:
         await message.answer("Непроверенных отчётов нет 🎉")
         return
     for report in reports:
-        await send_to_admin(message.bot, db, admin_id, report["id"])
+        await send_to_admin(message.bot, db, message.from_user.id, report["id"])
 
 
 @router.message(Registration.name, F.text)
@@ -488,7 +552,7 @@ async def report_before(message: Message, state: FSMContext, db: Database):
 
 
 @router.message(Report.after)
-async def report_after(message: Message, state: FSMContext, db: Database, admin_id: int):
+async def report_after(message: Message, state: FSMContext, db: Database, admins: Admins):
     error = photo_error(message, db)
     data = await state.get_data()
     if not error and message.photo[-1].file_unique_id == data["before_uid"]:
@@ -509,11 +573,12 @@ async def report_after(message: Message, state: FSMContext, db: Database, admin_
     db.set_username(message.from_user.id, message.from_user.username)
     await message.answer("📨 Отчёт отправлен на проверку. Спасибо!", reply_markup=MAIN_MENU)
 
-    try:
-        await send_to_admin(message.bot, db, admin_id, report_id)
-    except TelegramAPIError:
-        # Отчёт уже в базе: админ получит его командой /pending
-        log.exception("Не удалось отправить отчёт %s админу", report_id)
+    for admin_id in admins.all_ids():
+        try:
+            await send_to_admin(message.bot, db, admin_id, report_id)
+        except TelegramAPIError:
+            # Отчёт уже в базе: админ получит его командой /pending
+            log.exception("Не удалось отправить отчёт %s админу %s", report_id, admin_id)
 
 
 # ────────────────────────────── Модерация ──────────────────────────────
@@ -545,8 +610,8 @@ async def send_to_admin(bot: Bot, db: Database, admin_id: int, report_id: int):
 
 
 @router.callback_query(F.data.startswith("review:"))
-async def review(callback: CallbackQuery, db: Database, admin_id: int):
-    if callback.from_user.id != admin_id:
+async def review(callback: CallbackQuery, db: Database, admins: Admins):
+    if not admins.is_admin(callback.from_user):
         await callback.answer("Только для модератора.", show_alert=True)
         return
 
@@ -609,15 +674,18 @@ def load_env():
 async def main():
     load_env()
     token = os.getenv("BOT_TOKEN", "").strip()
-    admin = os.getenv("ADMIN_ID", "").strip()
+    ids = {int(x) for x in os.getenv("ADMIN_ID", "").replace(" ", "").split(",") if x.isdigit()}
+    usernames = {
+        x.lstrip("@").lower()
+        for x in os.getenv("ADMIN_USERNAMES", DEFAULT_ADMIN_USERNAMES).replace(" ", "").split(",")
+        if x.strip("@")
+    }
     if not token:
         raise SystemExit("Не задан BOT_TOKEN (см. bot/.env.example)")
-    if not admin.isdigit():
-        log.warning("ADMIN_ID не задан: напишите боту /id и впишите число в .env")
 
     db = Database(BASE_DIR / "ecoteam.db")
     bot = Bot(token, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
-    dp = Dispatcher(storage=SQLiteStorage(db), db=db, admin_id=int(admin) if admin.isdigit() else 0)
+    dp = Dispatcher(storage=SQLiteStorage(db), db=db, admins=Admins(db, ids, usernames))
     dp.include_router(router)
 
     await dp.start_polling(bot)

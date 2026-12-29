@@ -27,15 +27,23 @@ create table if not exists public.profiles (
   created_at  timestamptz not null default now()
 );
 
+-- Email-ы модераторов: при входе через Google профиль с таким email получает is_admin = true.
+-- Чтобы добавить ещё одного модератора, допишите его email в список ниже и запустите скрипт снова.
+create or replace function public.admin_emails()
+returns text[] language sql immutable as $$
+  select array['anasxoninoyatov3@gmail.com'];
+$$;
+
 -- Профиль создаётся автоматически при регистрации
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  insert into public.profiles (id, name, avatar_url)
+  insert into public.profiles (id, name, avatar_url, is_admin)
   values (
     new.id,
     left(coalesce(new.raw_user_meta_data->>'full_name', new.raw_user_meta_data->>'name', split_part(new.email, '@', 1), 'Участник'), 60),
-    new.raw_user_meta_data->>'avatar_url'
+    new.raw_user_meta_data->>'avatar_url',
+    lower(coalesce(new.email, '')) = any (public.admin_emails())
   )
   on conflict (id) do nothing;
   return new;
@@ -179,7 +187,7 @@ create policy proofs_read on storage.objects for select to authenticated
   using (bucket_id = 'proofs' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()));
 
 -- ============================================================
--- Сделать себя модератором (после первого входа на сайт):
---   update public.profiles set is_admin = true
---   where id = (select id from auth.users where email = 'ВАШ_EMAIL');
+-- Модераторы из списка admin_emails(), которые уже входили на сайт, получают права сразу
 -- ============================================================
+update public.profiles set is_admin = true
+where id in (select id from auth.users where lower(email) = any (public.admin_emails()));
