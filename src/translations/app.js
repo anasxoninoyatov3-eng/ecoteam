@@ -72,7 +72,8 @@ export const appTranslations = {
     auth_title: 'Вход в EcoTeam',
     auth_desc: 'Войдите, чтобы выполнять челленджи, получать баллы и сертификаты.',
     auth_google: 'Войти через Google',
-    auth_not_configured: "Вход временно недоступен: сайт не подключён к базе данных.",
+    auth_not_configured: "Вход временно недоступен: не настроен Google Client ID.",
+    sub_err_storage: "В браузере закончилось место для фото. Удалите старые отправки или очистите данные сайта.",
     auth_required: 'Войдите, чтобы выполнить челлендж',
 
     sub_title: 'Отправить выполнение',
@@ -257,7 +258,8 @@ export const appTranslations = {
     auth_title: 'EcoTeam ga kirish',
     auth_desc: "Chellenjlarni bajarish, ball va sertifikat olish uchun kiring.",
     auth_google: 'Google orqali kirish',
-    auth_not_configured: "Kirish vaqtincha ishlamaydi: sayt ma'lumotlar bazasiga ulanmagan.",
+    auth_not_configured: "Kirish vaqtincha ishlamaydi: Google Client ID sozlanmagan.",
+    sub_err_storage: "Brauzerda rasmlar uchun joy tugadi. Sayt ma'lumotlarini tozalang.",
     auth_required: 'Chellenjni bajarish uchun kiring',
 
     sub_title: 'Bajarilganini yuborish',
@@ -442,7 +444,8 @@ export const appTranslations = {
     auth_title: 'Sign in to EcoTeam',
     auth_desc: 'Sign in to complete challenges and earn points and certificates.',
     auth_google: 'Sign in with Google',
-    auth_not_configured: "Sign-in is unavailable: the site is not connected to the database.",
+    auth_not_configured: "Sign-in is unavailable: Google Client ID is not set.",
+    sub_err_storage: "The browser is out of space for photos. Clear this site's data and try again.",
     auth_required: 'Sign in to complete a challenge',
 
     sub_title: 'Submit your result',

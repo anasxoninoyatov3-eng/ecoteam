@@ -10,10 +10,18 @@ npm install
 npm run dev
 ```
 
-Сайт работает только с Supabase (вход через Google, база и фото): без ключей из `.env` вход недоступен.
-Подключите его по инструкции ниже.
+Вход только через Google: в `.env` нужен `VITE_GOOGLE_CLIENT_ID`, а в Google Cloud Console → **Credentials** →
+ваш OAuth Client в **Authorized JavaScript origins** должны быть `http://localhost:5173`, `https://www.ecoteam.uz`
+и `https://ecoteam.uz`.
 
-## Подключение Supabase (≈15 минут)
+Без Supabase данные (отправки, команды, рейтинг) хранятся только в браузере пользователя:
+участники не видят друг друга, а модератор видит только отправки, сделанные в его браузере.
+Чтобы данные были общими, подключите Supabase (ниже).
+
+Модератор: аккаунт Google `anasxoninoyatov3@gmail.com` (список `ADMIN_EMAILS` в `src/lib/api.js`
+и `admin_emails()` в `supabase/schema.sql`).
+
+## Подключение Supabase (необязательно, ≈15 минут)
 
 ### 1. Проект
 1. Зарегистрируйтесь на https://supabase.com и создайте проект (регион ближе к Узбекистану, например Frankfurt).
@@ -62,6 +70,6 @@ npm run build
 - `src/data/challenges.js`: список челленджей (тексты на ru/uz/en, баллы). Новые добавляйте в конец; `id` существующих не меняйте.
 - `src/data/rewards.js`: уровни и бейджи.
 - `src/translations/app.js`: тексты интерфейса.
-- `src/lib/api.js`: работа с Supabase.
+- `src/lib/api.js`: работа с Supabase и локальное хранение в браузере.
 - `src/lib/certificate.js`: PDF-сертификат.
 - Сообщения с формы «Связаться / Стать партнёром» приходят в таблицу `messages` (Supabase → Table Editor).

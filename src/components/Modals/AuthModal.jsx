@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { GoogleLogin, GoogleOAuthProvider } from '@react-oauth/google';
 import { Leaf, Loader2 } from 'lucide-react';
 import Modal from './Modal';
 import * as api from '../../lib/api';
@@ -14,7 +15,7 @@ const GoogleIcon = () => (
 );
 
 export default function AuthModal({ onClose, onShowToast }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [busy, setBusy] = useState(false);
 
   const google = async () => {
@@ -25,6 +26,16 @@ export default function AuthModal({ onClose, onShowToast }) {
       console.error(err);
       onShowToast('❌ ' + t('error_generic'));
       setBusy(false);
+    }
+  };
+
+  const googleLocal = async ({ credential }) => {
+    try {
+      await api.signInGoogleLocal(credential);
+      onClose();
+    } catch (err) {
+      console.error(err);
+      onShowToast('❌ ' + t('error_generic'));
     }
   };
 
@@ -39,7 +50,22 @@ export default function AuthModal({ onClose, onShowToast }) {
           <p className="font-body text-sm text-ink/75">{t('auth_desc')}</p>
         </div>
 
-        {api.isConfigured ? (
+        {api.isDemo && api.googleClientId ? (
+          <div className="flex justify-center min-h-[44px]">
+            <GoogleOAuthProvider clientId={api.googleClientId}>
+              <GoogleLogin
+                key={lang}
+                onSuccess={googleLocal}
+                onError={() => onShowToast('❌ ' + t('error_generic'))}
+                text="signin_with"
+                shape="pill"
+                size="large"
+                locale={lang}
+                width="280"
+              />
+            </GoogleOAuthProvider>
+          </div>
+        ) : api.isConfigured ? (
           <button onClick={google} disabled={busy} className="w-full flex items-center justify-center gap-3 bg-white text-[#1f1f1f] border border-[#dadce0] font-body font-semibold text-sm rounded-full py-3.5 hover:bg-[#f7f7f7] transition-colors disabled:opacity-60">
             {busy ? <Loader2 className="w-5 h-5 animate-spin" /> : <GoogleIcon />}
             <span>{t('auth_google')}</span>

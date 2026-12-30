@@ -39,7 +39,8 @@ export default function SubmitModal({ challenge, onClose, onDone, onShowToast })
       onDone();
     } catch (err) {
       console.error(err);
-      if (err.message === 'not-image' || err.message === 'bad-image') setError(t('sub_err_image'));
+      if (err.message === 'storage-full') setError(t('sub_err_storage'));
+      else if (err.message === 'not-image' || err.message === 'bad-image') setError(t('sub_err_image'));
       else setError(t('sub_err'));
       setBusy(false);
     }
