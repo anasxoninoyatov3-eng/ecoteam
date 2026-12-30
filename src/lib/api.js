@@ -17,7 +17,9 @@ export const ADMIN_EMAILS = ['anasxoninoyatov3@gmail.com'];
 const isAdminEmail = (email) => !!email && ADMIN_EMAILS.includes(email.toLowerCase());
 
 // Client ID для кнопки Google без Supabase. С Supabase вход настраивается в его панели.
-const rawGoogleId = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
+// Client ID не секрет (он всё равно виден в коде страницы), поэтому есть значение по умолчанию.
+const DEFAULT_GOOGLE_CLIENT_ID = '277389050763-mb129s0m11oo5mear2c7tk5rflt5v51v.apps.googleusercontent.com';
+const rawGoogleId = import.meta.env.VITE_GOOGLE_CLIENT_ID || DEFAULT_GOOGLE_CLIENT_ID;
 export const googleClientId = rawGoogleId.endsWith('.apps.googleusercontent.com') && !rawGoogleId.startsWith('your_') ? rawGoogleId : '';
 export const isConfigured = !isDemo || !!googleClientId;
 
