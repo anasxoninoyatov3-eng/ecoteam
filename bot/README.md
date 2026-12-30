@@ -16,7 +16,7 @@ copy .env.example .env
 
 - `BOT_TOKEN`: создайте бота у [@BotFather](https://t.me/BotFather) командой `/newbot`;
 - `ADMIN_ID`: запустите бота, отправьте ему `/id` и впишите число, затем перезапустите (можно несколько через запятую);
-- `ADMIN_USERNAMES`: админы по username без `@` (по умолчанию `mbntts`). Админ должен один раз написать боту `/start`,
+- `ADMIN_USERNAMES`: админы по username без `@` (по умолчанию `mbnotoday`). Админ должен один раз написать боту `/start`,
   иначе Telegram не даст боту писать ему первым.
 
 ## Запуск

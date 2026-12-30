@@ -3,7 +3,7 @@
 Настройки берутся из переменных окружения или файла .env рядом с bot.py:
     BOT_TOKEN         — токен от @BotFather
     ADMIN_ID          — числовые Telegram ID модераторов через запятую (узнать: команда /id)
-    ADMIN_USERNAMES   — username модераторов через запятую, без @ (по умолчанию: mbntts).
+    ADMIN_USERNAMES   — username модераторов через запятую, без @ (по умолчанию: mbnotoday).
                         Такому админу бот сможет писать после того, как он нажмёт /start.
 """
 
@@ -42,7 +42,7 @@ from aiogram.types import (
 
 BASE_DIR = Path(__file__).resolve().parent
 GOAL = 3  # подтверждённых уборок до сертификата
-DEFAULT_ADMIN_USERNAMES = "mbntts"
+DEFAULT_ADMIN_USERNAMES = "mbnotoday"
 
 BTN_REPORT = "🌱 Отправить отчет об уборке"
 BTN_PROGRESS = "📊 Мой прогресс"
